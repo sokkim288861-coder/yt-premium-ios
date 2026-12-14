@@ -1,0 +1,35 @@
+# C:\Users\RCT Build\.gemini\antigravity\scratch\yt_premium_ios\project.yml
+name: YoutubePremiumKimRain
+options:
+  bundleIdPrefix: com.kimrain
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  YoutubePremiumKimRain:
+    type: application
+    platform: iOS
+    sources:
+      - path: YoutubePremiumKimRain
+    settings:
+      base:
+        PRODUCT_NAME: YoutubePremiumKimRain
+        PRODUCT_BUNDLE_IDENTIFIER: com.kimrain.youtubepremium
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: YoutubePremiumKimRain/Info.plist
+      properties:
+        CFBundleDisplayName: YT Premium
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - audio
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true

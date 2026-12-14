@@ -1,0 +1,45 @@
+# C:\Users\RCT Build\.gemini\antigravity\scratch\yt_premium_ios\.github\workflows\build_ipa.yml
+name: Build iOS IPA (Youtube Premium by KimRain)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned .app
+        run: |
+          xcodebuild \
+            -project YoutubePremiumKimRain.xcodeproj \
+            -scheme YoutubePremiumKimRain \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/YoutubePremiumKimRain.app Payload/
+          zip -r YoutubePremiumKimRain.ipa Payload
+
+      - name: Upload .ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YoutubePremiumKimRain-ipa
+          path: YoutubePremiumKimRain.ipa
