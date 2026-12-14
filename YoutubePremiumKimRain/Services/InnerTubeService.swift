@@ -57,7 +57,7 @@ final class InnerTubeService {
         if let dict = node as? [String: Any] {
             if let vr = dict["videoRenderer"] as? [String: Any],
                let vid = vr["videoId"] as? String {
-                let title = extractText(vr["title"])
+                let title = extractText(vr["title"]) ?? ""
                 let channel = extractText(vr["ownerText"]) ?? extractText(vr["shortBylineText"]) ?? "Unknown"
                 let dur = extractText(vr["lengthText"]) ?? ""
                 let views = extractText(vr["shortViewCountText"]) ?? ""
