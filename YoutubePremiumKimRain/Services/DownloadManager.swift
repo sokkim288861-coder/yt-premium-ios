@@ -67,9 +67,9 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         guard totalBytesExpectedToWrite > 0 else { return }
         let pct = Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)
         let tid = downloadTask.taskIdentifier
-        Task { @MainActor in
-            guard let id = tasks[tid], let idx = items.firstIndex(where: { $0.id == id }) else { return }
-            items[idx].progress = pct
+        Task { @MainActor [weak self] in
+            guard let self, let id = self.tasks[tid], let idx = self.items.firstIndex(where: { $0.id == id }) else { return }
+            self.items[idx].progress = pct
         }
     }
 
@@ -78,31 +78,33 @@ final class DownloadManager: NSObject, ObservableObject, URLSessionDownloadDeleg
         let tempCopy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.copyItem(at: location, to: tempCopy)
 
-        Task { @MainActor in
-            guard let id = tasks.removeValue(forKey: tid),
-                  let idx = items.firstIndex(where: { $0.id == id }),
-                  let name = items[idx].localFilename else { return }
-            let dest = downloadsDir.appendingPathComponent(name)
+        Task { @MainActor [weak self] in
+            guard let self,
+                  let id = self.tasks.removeValue(forKey: tid),
+                  let idx = self.items.firstIndex(where: { $0.id == id }),
+                  let name = self.items[idx].localFilename else { return }
+            let dest = self.downloadsDir.appendingPathComponent(name)
             try? FileManager.default.removeItem(at: dest)
             do {
                 try FileManager.default.moveItem(at: tempCopy, to: dest)
-                items[idx].progress = 1.0
-                items[idx].status = "completed"
+                self.items[idx].progress = 1.0
+                self.items[idx].status = "completed"
             } catch {
-                items[idx].status = "failed"
+                self.items[idx].status = "failed"
             }
-            save()
+            self.save()
         }
     }
 
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard error != nil else { return }
         let tid = task.taskIdentifier
-        Task { @MainActor in
-            guard let id = tasks.removeValue(forKey: tid),
-                  let idx = items.firstIndex(where: { $0.id == id }) else { return }
-            items[idx].status = "failed"
-            save()
+        Task { @MainActor [weak self] in
+            guard let self,
+                  let id = self.tasks.removeValue(forKey: tid),
+                  let idx = self.items.firstIndex(where: { $0.id == id }) else { return }
+            self.items[idx].status = "failed"
+            self.save()
         }
     }
 }

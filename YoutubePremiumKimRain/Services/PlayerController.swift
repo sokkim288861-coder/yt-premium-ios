@@ -27,6 +27,7 @@ final class PlayerController: ObservableObject {
 
     private var dualMode = false
     private var timeObserver: Any?
+    private weak var observedPlayer: AVPlayer?
     private var lastSkippedUUID = ""
 
     private init() {
@@ -222,13 +223,14 @@ final class PlayerController: ObservableObject {
 
     private func removeObserver() {
         if let obs = timeObserver {
-            audioPlayer.removeTimeObserver(obs)
-            videoPlayer.removeTimeObserver(obs)
+            observedPlayer?.removeTimeObserver(obs)
             timeObserver = nil
+            observedPlayer = nil
         }
     }
 
     private func attachTimeObserver(to master: AVPlayer) {
+        observedPlayer = master
         let interval = CMTime(seconds: 0.25, preferredTimescale: 600)
         timeObserver = master.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] cmTime in
             guard let self else { return }
