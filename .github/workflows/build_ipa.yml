@@ -21,6 +21,7 @@ jobs:
 
       - name: Build Unsigned .app
         run: |
+          set -o pipefail
           xcodebuild \
             -project YoutubePremiumKimRain.xcodeproj \
             -scheme YoutubePremiumKimRain \
@@ -30,7 +31,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            clean build
+            clean build 2>&1 | tee build.log || {
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              grep -i -E "error:|fatal:" build.log | tail -n 30 >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            }
 
       - name: Package .ipa
         run: |
